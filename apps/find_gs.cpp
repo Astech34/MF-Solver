@@ -21,26 +21,26 @@ int main() {
 
     // --- Interaction / SOC parameters -------------------------------------
     kfree_params kfp;  // theta = phi = 0
-    kfp.lambda  = 0.1;
-    kfp.U       = 2.1;
-    kfp.J       = 0.7;
-    //kfp.U_prime = kfp.U - 2.0 * kfp.J;
-    kfp.U_prime = kfp.J;
+    kfp.lambda  = 0.0;
+    kfp.U       = 10.0;
+    kfp.J       = 2.0;
+    kfp.U_prime = kfp.U - 2.0 * kfp.J;
+    //kfp.U_prime = kfp.J;
 
     kfp.theta = 0.0;
     kfp.phi   = 0.0;
 
     // --- Simulation parameters --------------------------------------------
     simulation_params sim;
-    sim.N_target  = 2.0;
+    sim.N_target  = 10.0;
     sim.grid_size = 20;
     const double alpha    = 0.4;    // density damping
-    const int    max_iter = 99999;
+    const int    max_iter = 3000;
     const bool   comp_dft = false;  // true: collinear, no-SOC projection of rho
 
     // --- Ground-state search parameters -----------------------------------
     const int    first_seed = 1;
-    const int    max_seeds  = 30;    // cap on the number of SCF runs
+    const int    max_seeds  = 3000;    // cap on the number of SCF runs
     const int    n_match    = 5;     // seeds that must agree on the lowest energy
     const double e_tol      = 1e-5;  // energies within e_tol count as the same state
 

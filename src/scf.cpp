@@ -101,7 +101,7 @@ KanamoriResult runKanamoriSCF(const hopping_model& hopping, const scf_state& scf
 {
     // TODO: move into Params
     const double rho_tol  = 1e-7;
-    const double con_tol  = 999;   // effectively disabled for testing
+    const double con_tol  = 1e-7;   // effectively disabled for testing
     const double eta_con  = 0.1;   // constraint-field step size
     const int    diis_max = 8;     // Pulay history length
     const double w_con    = 1.0;   // weight of constraint residual in the DIIS metric

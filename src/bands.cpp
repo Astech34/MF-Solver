@@ -85,10 +85,7 @@ void save_bands(const hopping_model& model, const scf_state& scf, const kfree_pa
               << " (" << path.size() << " k-points)\n";
 }
 
-// Density of states per unit cell from H(k) = H0(k) + H_local[scf] on a
-// grid_size x grid_size k-grid, with Gaussian broadening of width sigma:
-//   D(E) = (1/N_k) sum_{k,n} exp(-(E - e_nk)^2 / 2 sigma^2) / (sqrt(2 pi) sigma)
-// Integrates to dims.total() (number of bands, spin included).
+// Checked. Is correct
 void save_dos(const hopping_model& model, const scf_state& scf, const kfree_params& kfp,
               int grid_size, int num_energies, double sigma, const std::string& filename){
 

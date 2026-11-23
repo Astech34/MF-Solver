@@ -58,7 +58,7 @@ basis_matrix H_local(const hopping_model& hopping, const scf_state& scf, const k
 
     // Spin-constraining field (zero when constraint_params are zero)
     // turn off for testing
-    //result += ConstrainField(hopping, scf);
+    result += ConstrainField(hopping, scf);
 
 
     return result;
