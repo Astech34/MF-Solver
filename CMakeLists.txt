@@ -17,6 +17,7 @@ add_library(mfsolver
     src/bands.cpp
     src/constraints.cpp
     src/energy.cpp
+    src/ground_state.cpp
     src/hamiltonian.cpp
     src/interaction.cpp
     src/kspace.cpp
@@ -41,6 +42,9 @@ target_link_libraries(single_calculation PRIVATE mfsolver)
 
 add_executable(find_gs apps/find_gs.cpp)
 target_link_libraries(find_gs PRIVATE mfsolver)
+
+add_executable(sweep_params apps/sweep_params.cpp)
+target_link_libraries(sweep_params PRIVATE mfsolver)
 
 # Tests (GoogleTest): use system install if present, otherwise download it
 option(BUILD_TESTING "Build unit tests" ON)
