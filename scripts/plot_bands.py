@@ -53,14 +53,13 @@ def load_bands(path):
     return k, bands - mu, ticks
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Plot bands.csv")
-    parser.add_argument("csv", type=Path)
-    parser.add_argument("-o", "--output", type=Path, default=None)
-    parser.add_argument("--show", action="store_true", help="open an interactive window")
-    args = parser.parse_args()
+def plot_bands(csv_path, output=None, title=None):
+    """Plot a bands CSV and save it; returns (fig, output path).
 
-    k, bands, ticks = load_bands(args.csv)
+    output defaults to bands.png next to the CSV.
+    """
+    csv_path = Path(csv_path)
+    k, bands, ticks = load_bands(csv_path)
 
     fig, ax = plt.subplots(figsize=(3.4, 2.6))
     ax.plot(k, bands, color="k", lw=1.0)
@@ -74,9 +73,22 @@ def main():
     ax.set_xlim(k[0], k[-1])
     ax.axhline(0.0, color="k", lw=0.5, ls="--")
     ax.set_ylabel(r"$(E-\mu)/t$")
+    if title:
+        ax.set_title(title, fontsize=7)
 
-    out = args.output or args.csv.with_name("bands.png")
+    out = Path(output) if output else csv_path.with_name("bands.png")
     fig.savefig(out, dpi=300)
+    return fig, out
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Plot bands.csv")
+    parser.add_argument("csv", type=Path)
+    parser.add_argument("-o", "--output", type=Path, default=None)
+    parser.add_argument("--show", action="store_true", help="open an interactive window")
+    args = parser.parse_args()
+
+    _, out = plot_bands(args.csv, args.output)
     print(f"Saved plot to {out}")
     if args.show:
         plt.show()
