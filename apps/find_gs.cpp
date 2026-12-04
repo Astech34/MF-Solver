@@ -12,8 +12,8 @@ int main() {
 
     // --- Interaction / SOC parameters -------------------------------------
     kfree_params kfp;  // theta = phi = 0
-    kfp.lambda  = 0.0;
-    kfp.U       = 2.0; //10
+    kfp.lambda  = 0.1;
+    kfp.U       = 10.0; //10
     kfp.J       = 0.2;
     kfp.U_prime = kfp.U - 2.0 * kfp.J;
     //kfp.U_prime = kfp.J;
@@ -24,15 +24,16 @@ int main() {
     // --- Ground-state search ---------------------------------------------
     ground_state_params gs_param;
     gs_param.first_seed = 1;
-    gs_param.max_seeds  = 3000;    // cap on the number of SCF runs
+    gs_param.max_seeds  = 300;    // cap on the number of SCF runs
     gs_param.n_match    = 5;     // seeds that must agree on the lowest energy
     gs_param.e_tol      = 1e-5;  // energies within e_tol count as the same state
 
     // Define the simulation parameters here
     simulation_params sim;
-    sim.N_target  = 2.0;
+    sim.N_target  = 8.0;
     sim.grid_size = 20;
+    sim.T         = 0.05;
 
-    int status = compute_ground_state(model, kfp, sim, gs_param);
+    int status = compute_ground_state(model, kfp, sim, gs_param, "runs", "gs");
     return status;
 }

@@ -1,6 +1,10 @@
 #include "MF-Solver/output.hpp"
 
+#include <filesystem>
+#include <fstream>
 #include <iomanip>
+#include <limits>
+#include <stdexcept>
 #include <string>
 
 namespace {
@@ -75,4 +79,59 @@ void print_moments(const Moments& m, const std::string& title, std::ostream& os)
 
     os.flags(flags);
     os.precision(prec);
+}
+
+void append_state_csv(const std::string& filename, const hopping_model& model,
+                      const kfree_params& kfp, const simulation_params& sim,
+                      const KanamoriResult& result, int seed, bool confirmed) {
+    namespace fs = std::filesystem;
+    const scf_state& st = result.state;
+    const Dims& d = st.rho.dims;
+    const int n = d.total();
+
+    const fs::path path(filename);
+    if (path.has_parent_path()) fs::create_directories(path.parent_path());
+    const bool write_header = !fs::exists(path) || fs::file_size(path) == 0;
+
+    std::ofstream file(filename, std::ios::app);
+    if (!file.is_open())
+        throw std::runtime_error("append_state_csv: could not open " + filename);
+
+    const Occupations occ = compute_occupations(st);
+    const Moments S = compute_SMoments(model, st);
+    const Moments L = compute_LMoments(model, st);
+    const char xyz[3] = {'x', 'y', 'z'};
+
+    if (write_header) {
+        file << "seed,converged,confirmed,iterations,U,J,U_prime,lambda,theta,phi,T,N_target,grid_size,E_total,mu";
+        for (int l = 0; l < d.num_layers; ++l)
+            for (int s = 0; s < d.num_sites; ++s)
+                for (int sp = 0; sp < d.num_spin; ++sp)
+                    for (int o = 0; o < d.num_orbitals; ++o)
+                        file << ",n_L" << l << "_S" << s << "_" << spin_label(sp, d.num_spin) << "_m" << o;
+        for (const char* tag : {"S", "L"})
+            for (int l = 0; l < d.num_layers; ++l)
+                for (int s = 0; s < d.num_sites; ++s)
+                    for (char c : xyz)
+                        file << "," << tag << "_L" << l << "_S" << s << "_" << c;
+        for (int i = 0; i < n; ++i)
+            for (int j = 0; j < n; ++j)
+                file << ",rho_re_" << i << "_" << j << ",rho_im_" << i << "_" << j;
+        file << "\n";
+    }
+
+    file << std::setprecision(std::numeric_limits<double>::max_digits10);
+    file << seed << "," << (result.converged ? 1 : 0) << "," << (confirmed ? 1 : 0) << ","
+         << st.iteration << ","
+         << kfp.U << "," << kfp.J << "," << kfp.U_prime << "," << kfp.lambda << ","
+         << kfp.theta << "," << kfp.phi << "," << sim.T << "," << sim.N_target << ","
+         << sim.grid_size << "," << result.energy << "," << st.mu;
+    for (double x : occ.v) file << "," << x;
+    for (const Moments* m : {&S, &L})
+        for (const Eigen::Vector3d& v : m->v)
+            file << "," << v.x() << "," << v.y() << "," << v.z();
+    for (int i = 0; i < n; ++i)
+        for (int j = 0; j < n; ++j)
+            file << "," << st.rho(i, j).real() << "," << st.rho(i, j).imag();
+    file << "\n";
 }

@@ -1,4 +1,8 @@
 #include <cmath>
+#include <complex>
+#include <limits>
+#include <filesystem>
+#include <string>
 #include <iomanip>
 #include <iostream>
 #include <optional>
@@ -15,7 +19,9 @@
 #include "MF-Solver/scf.hpp"
 
 int compute_ground_state(const hopping_model& model, const kfree_params& kfp,
-                         const simulation_params& sim, const ground_state_params& gs_param) {
+                         const simulation_params& sim, const ground_state_params& gs_param,
+                         const std::string& out_dir, const std::string& name,
+                         const std::string& state_csv) {
     // --- Ground-state search parameters -----------------------------------
     const int    first_seed = gs_param.first_seed;
     const int    max_seeds  = gs_param.max_seeds;    // cap on the number of SCF runs
@@ -23,7 +29,7 @@ int compute_ground_state(const hopping_model& model, const kfree_params& kfp,
     const double e_tol      = gs_param.e_tol;  // energies within e_tol count as the same state
 
     const double alpha    = 0.4;    // density damping
-    const int    max_iter = 3000;
+    const int    max_iter = 1500;
     const bool   comp_dft = false;
 
     // --- Seed loop ---------------------------------------------------------
@@ -63,8 +69,18 @@ int compute_ground_state(const hopping_model& model, const kfree_params& kfp,
     }
 
     // --- Report ------------------------------------------------------------
+    const std::string csv_path = state_csv.empty()
+        ? (std::filesystem::path(out_dir) / "states.csv").string() : state_csv;
+
     if (!best) {
         std::cerr << "No seed converged.\n";
+        // Placeholder row so every sweep point appears in the CSV: seed = -1, all values NaN
+        const double nan = std::numeric_limits<double>::quiet_NaN();
+        scf_state failed(model.dims);
+        failed.rho.dat.setConstant(std::complex<double>(nan, nan));
+        failed.mu        = nan;
+        failed.iteration = max_iter;
+        append_state_csv(csv_path, model, kfp, sim, {failed, nan, false}, -1, false);
         return 1;
     }
 
@@ -87,10 +103,17 @@ int compute_ground_state(const hopping_model& model, const kfree_params& kfp,
     print_moments(compute_LMoments(model, best->state), "Orbital moments");
     std::cout << "\n";
 
+    std::filesystem::create_directories(out_dir);
+    const std::filesystem::path base = std::filesystem::path(out_dir) / name;
+
     std::cout << "Saving Bands...\n";
-    save_bands(model, best->state, kfp, 100, "runs/bands.csv");
+    save_bands(model, best->state, kfp, 100, base.string() + "_bands.csv");
     std::cout << "Saving DOS...\n";
-    save_dos(model, best->state, kfp, 100, 1000, 0.05, "runs/dos.csv");
+    save_dos(model, best->state, kfp, 100, 1000, 0.05, base.string() + "_dos.csv");
+
+    // Seed column = first seed that reached the lowest energy
+    std::cout << "Appending state to " << csv_path << "\n";
+    append_state_csv(csv_path, model, kfp, sim, *best, best_seeds.front(), confirmed);
 
     return confirmed ? 0 : 1;
 }

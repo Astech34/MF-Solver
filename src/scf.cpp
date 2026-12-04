@@ -148,6 +148,7 @@ KanamoriResult runKanamoriSCF(const hopping_model& hopping, const scf_state& scf
             const double dc      = kanamori_dc(hopping, scf_out, kfp);
             scf_out.energy      = bandsum - dc;
             scf_out.isConverged = true;
+            scf_out.iteration   = it;
 
             std::cout << std::fixed << std::setprecision(8)
                       << "\nKanamori SCF converged in " << it << " iterations\n"
@@ -193,5 +194,6 @@ KanamoriResult runKanamoriSCF(const hopping_model& hopping, const scf_state& scf
 
     std::cerr << "\nrunKanamoriSCF: not converged after " << max_iter << " iterations\n";
     scf_in.isConverged = false;
+    scf_in.iteration   = max_iter;
     return {scf_in, std::nan(""), false};
 }
