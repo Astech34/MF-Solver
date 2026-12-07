@@ -31,7 +31,7 @@ int main() {
     // Define the simulation parameters here
     simulation_params sim;
     sim.N_target  = 8.0;
-    sim.grid_size = 20;
+    sim.grid_size = 150;
     sim.T         = 0.05;
 
     int status = compute_ground_state(model, kfp, sim, gs_param, "runs", "gs");

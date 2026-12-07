@@ -42,7 +42,7 @@ int main() {
     std::vector<double> lambda_values = {0.0};
     std::vector<double> U_values = {7.0};
     std::vector<double> J_values = {0.467};
-    std::vector<double> N_values = {2.0, 3.0, 4.0, 5.0};
+    std::vector<double> N_values = {2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0};
     //std::vector<std::pair<double, double>> mag_angle = {{0.0, 0.0}, {M_PI/2.0, 0.0}};  // (theta, phi)
     std::vector<std::pair<double, double>> mag_angle = {{0.0, 0.0}};  // (theta, phi)
 

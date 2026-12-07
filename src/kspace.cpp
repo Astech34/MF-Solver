@@ -26,8 +26,14 @@ Eigensystem compute_eigensystem_grid(const hopping_model& model, const scf_state
     // Check this
     // Precompute u,v points [0, 1)
     std::vector<double> uv_lin(grid_size);
+
+    // Gamma centered grid
+    //for (int i = 0; i < grid_size; i++)
+    //    uv_lin[i] = static_cast<double>(i) / grid_size - 0.5;
+    
+    // Shifted to avoid singularities
     for (int i = 0; i < grid_size; i++)
-        uv_lin[i] = static_cast<double>(i) / grid_size - 0.5;
+        uv_lin[i] = (static_cast<double>(i) + 0.5) / grid_size - 0.5;
 
     // k-independent piece, computed once
     const basis_matrix Hlocal = H_local(model, scf, kfp);
